@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI & CS/IT Engineering Education</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink:       #0d1117;
+    --paper:     #f7f4ee;
+    --accent:    #c94f1e;
+    --accent2:   #1e6ac9;
+    --muted:     #6b7280;
+    --card:      #ffffff;
+    --border:    #e5e1d8;
+    --mono:      'DM Mono', monospace;
+    --serif:     'DM Serif Display', serif;
+    --sans:      'Sora', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--ink);
+    font-family: var(--sans);
+    overflow: hidden;
+  }
+
+  /* ── Deck wrapper ── */
+  #deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+  }
+
+  /* ── Each slide ── */
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity .55s cubic-bezier(.4,0,.2,1),
+                transform .55s cubic-bezier(.4,0,.2,1);
+    transform: translateY(24px);
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all;
+    transform: translateY(0);
+  }
+  .slide.exit {
+    opacity: 0; transform: translateY(-24px);
+  }
+
+  /* ── Layout helpers ── */
+  .slide-inner {
+    flex: 1;
+    display: grid;
+    padding: 3.5vw 4vw 2vw;
+    gap: 1.5rem;
+    overflow: hidden;
+  }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  .three-col { grid-template-columns: 1fr 1fr 1fr; }
+  .full { grid-template-columns: 1fr; }
+
+  /* ── Slide footer ── */
+  .slide-footer {
+    height: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4vw;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .06em;
+    color: rgba(255,255,255,.3);
+  }
+  .slide-footer .dots {
+    display: flex; gap: 6px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    transition: background .3s;
+    cursor: pointer;
+  }
+  .dot.on { background: var(--accent); }
+
+  /* ── Typography ── */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .4rem;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1.1;
+    color: #ffffff;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(.9rem, 1.6vw, 1.1rem);
+    color: #ffffff;
+    margin-bottom: .45rem;
+  }
+  p, li {
+    font-size: clamp(.8rem, 1.35vw, .95rem);
+    line-height: 1.65;
+    color: rgba(255,255,255,.72);
+  }
+  ul { list-style: none; padding: 0; }
+  ul li { padding: .25rem 0; display: flex; gap: .5rem; }
+  ul li::before { content: '›'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .accent-text { color: var(--accent); }
+  .accent2-text { color: #5da8ff; }
+
+  /* ── Slide backgrounds ── */
+  .bg-dark    { background: #0d1117; }
+  .bg-dark2   { background: #111827; }
+  .bg-pattern {
+    background: #0d1117;
+    background-image:
+      radial-gradient(circle at 15% 50%, rgba(201,79,30,.12) 0%, transparent 55%),
+      radial-gradient(circle at 85% 20%, rgba(30,106,201,.1) 0%, transparent 50%);
+  }
+  .bg-grid {
+    background: #0d1117;
+    background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    display: flex; flex-direction: column;
+  }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-accent2 { border-left: 3px solid #5da8ff; }
+  .card-warn  { border-left: 3px solid #f59e0b; }
+  .card-green { border-left: 3px solid #34d399; }
+
+  .num-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 6px;
+    background: var(--accent);
+    font-family: var(--mono);
+    font-size: .8rem; font-weight: 700;
+    color: #fff; margin-bottom: .6rem; flex-shrink: 0;
+  }
+  .num-badge.b2 { background: #1e6ac9; }
+  .num-badge.b3 { background: #059669; }
+  .num-badge.b4 { background: #7c3aed; }
+  .num-badge.b5 { background: #d97706; }
+
+  .icon { font-size: 1.6rem; margin-bottom: .5rem; }
+
+  /* ── Big stat ── */
+  .stat-block { text-align: center; padding: 1.2rem; }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    color: var(--accent);
+    display: block;
+  }
+  .stat-label { font-size: .8rem; color: rgba(255,255,255,.5); margin-top: .2rem; }
+
+  /* ── Title slide specific ── */
+  #s1 .title-layout {
+    display: flex; flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    max-width: 70%;
+  }
+  #s1 .subtitle {
+    font-size: clamp(.85rem, 1.5vw, 1rem);
+    color: rgba(255,255,255,.5);
+    margin-top: 1rem;
+    font-family: var(--mono);
+    letter-spacing: .05em;
+  }
+  .divider {
+    width: 3.5rem; height: 3px;
+    background: var(--accent);
+    margin: 1.2rem 0;
+    border-radius: 2px;
+  }
+
+  /* ── Warning box ── */
+  .warn-box {
+    background: rgba(245,158,11,.1);
+    border: 1px solid rgba(245,158,11,.3);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+  }
+  .warn-box p { color: rgba(255,255,255,.75); }
+  .warn-title {
+    font-family: var(--mono);
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+    color: #f59e0b; margin-bottom: .4rem;
+  }
+
+  /* ── Framework boxes on last slide ── */
+  .framework-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-top: .5rem;
+  }
+  .f-box {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .f-box-title {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #5da8ff;
+    margin-bottom: .4rem;
+  }
+
+  /* ── Navigation ── */
+  .nav-btn {
+    position: fixed;
+    top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.7);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+    z-index: 100;
+    backdrop-filter: blur(6px);
+  }
+  .nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #btn-prev { left: 16px; }
+  #btn-next { right: 16px; }
+
+  /* ── Slide counter ── */
+  #slide-counter {
+    position: fixed; bottom: 56px; right: 4vw;
+    font-family: var(--mono); font-size: .65rem;
+    color: rgba(255,255,255,.2); letter-spacing: .1em;
+    z-index: 100;
+  }
+
+  /* ── Keyword pills ── */
+  .pill {
+    display: inline-block;
+    background: rgba(201,79,30,.15);
+    border: 1px solid rgba(201,79,30,.3);
+    border-radius: 20px;
+    padding: .2rem .75rem;
+    font-size: .75rem;
+    font-family: var(--mono);
+    color: #f97316;
+    margin: .2rem .15rem;
+  }
+  .pill.blue {
+    background: rgba(30,106,201,.15);
+    border-color: rgba(30,106,201,.3);
+    color: #60a5fa;
+  }
+  .pill.green {
+    background: rgba(52,211,153,.12);
+    border-color: rgba(52,211,153,.3);
+    color: #34d399;
+  }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; flex-direction: column; gap: .75rem; }
+  .tl-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0; margin-top: .4rem;
+    box-shadow: 0 0 0 3px rgba(201,79,30,.2);
+  }
+
+  /* ── Arrows on final slide ── */
+  .principle {
+    display: flex; gap: .8rem; align-items: flex-start;
+    padding: .7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .principle:last-child { border: none; }
+  .p-num {
+    font-family: var(--mono); font-size: .75rem;
+    color: var(--accent); font-weight: 600; flex-shrink: 0; width: 1.5rem;
+  }
+
+  /* tag row for slide 3 */
+  .tag-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem;
+  }
+  .tag-item {
+    background: rgba(255,255,255,.04);
+    border-radius: 8px; padding: .8rem 1rem;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .tag-item h4 {
+    font-size: .85rem; font-weight: 600; color: #fff; margin-bottom: .3rem;
+  }
+  .tag-item p { font-size: .78rem; }
+
+  /* scroll overflow for dense slides */
+  .scroll-content { overflow-y: auto; padding-right: .4rem; }
+  .scroll-content::-webkit-scrollbar { width: 3px; }
+  .scroll-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<button class="nav-btn" id="btn-prev" onclick="go(-1)">&#8592;</button>
+<button class="nav-btn" id="btn-next" onclick="go(1)">&#8594;</button>
+<div id="slide-counter">01 / 10</div>
+
+<div id="deck">
+
+<!-- ══════════════ SLIDE 1 – TITLE ══════════════ -->
+<div class="slide bg-pattern active" id="s1">
+  <div class="slide-inner full" style="align-items:center;">
+    <div class="title-layout">
+      <div class="eyebrow">Academic Discourse · 2025</div>
+      <h1>Impact of Artificial Intelligence on<br/><em>IT / CS Engineering Education</em></h1>
+      <div class="divider"></div>
+      <p style="max-width:52ch;">An evidence-based examination of how generative AI is reshaping core pedagogical pillars — and how educators can preserve deep learnability while preventing illusionary competence.</p>
+      <div class="subtitle">Prepared for academic / research audiences</div>
+      <div style="margin-top:1.6rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+        <span class="pill">Pedagogy</span>
+        <span class="pill">Generative AI</span>
+        <span class="pill blue">Cognitive Load</span>
+        <span class="pill blue">Metacognition</span>
+        <span class="pill green">Curriculum Design</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>AI &amp; Engineering Education</span>
+    <div class="dots" id="dots-1"></div>
+    <span>SLIDE 01 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 2 – Core Elements ══════════════ -->
+<div class="slide bg-dark2" id="s2">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Foundation</div>
+      <h2>Core Pillars of CS / IT Engineering Education</h2>
+      <p style="margin-top:.4rem; max-width:70ch;">Five interlinked competencies form the backbone of any rigorous computing curriculum. Each is uniquely susceptible — or resilient — to AI augmentation.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-top:.2rem;">
+      <div class="card card-accent">
+        <div class="num-badge">01</div>
+        <h3>Conceptual Understanding</h3>
+        <p>Algorithms, data structures, OS internals, networking models, computational complexity — the <em>why</em> beneath the <em>how</em>.</p>
+      </div>
+      <div class="card card-accent">
+        <div class="num-badge">02</div>
+        <h3>Problem Solving &amp; Abstraction</h3>
+        <p>Decomposition, modelling, inductive reasoning, reduction, and formal proof — transferable across domains.</p>
+      </div>
+      <div class="card card-accent2">
+        <div class="num-badge b2">03</div>
+        <h3>Implementation &amp; Engineering Craft</h3>
+        <p>Coding from scratch, debugging systematically, profiling, code review, and building intuition through failure.</p>
+      </div>
+      <div class="card card-accent2">
+        <div class="num-badge b2">04</div>
+        <h3>Collaborative &amp; Communication Skills</h3>
+        <p>Technical writing, design documentation, code co-authorship, version control etiquette, and peer review.</p>
+      </div>
+      <div class="card" style="border-left: 3px solid #34d399;">
+        <div class="num-badge b3">05</div>
+        <h3>Research &amp; Independent Inquiry</h3>
+        <p>Literature synthesis, hypothesis formation, experimental design, reproducibility, and scholarly critique.</p>
+      </div>
+      <div class="card" style="border-left: 3px solid #7c3aed; background: rgba(124,58,237,.08);">
+        <div class="num-badge b4">⚡</div>
+        <h3>Meta-learning &amp; Epistemic Awareness</h3>
+        <p>Knowing <em>how</em> one learns, calibrating confidence, recognising gaps — the highest-order competency.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Core Pillars</span>
+    <div class="dots" id="dots-2"></div>
+    <span>SLIDE 02 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 3 – AI Capabilities ══════════════ -->
+<div class="slide bg-grid" id="s3">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Landscape</div>
+      <h2>What AI Tools Are Now Capable Of</h2>
+      <p style="margin-top:.4rem; max-width:66ch;">Modern LLMs and code-gen systems operate at levels that directly overlap with assessed student competencies — creating a fundamental tension for evaluators.</p>
+    </div>
+    <div class="two-col" style="display:grid; gap:1rem;">
+      <div>
+        <div class="tag-grid">
+          <div class="tag-item">
+            <h4>Code Generation</h4>
+            <p>Complete, compilable solutions to algorithmic &amp; system-design problems from natural language specs.</p>
+          </div>
+          <div class="tag-item">
+            <h4>Automated Debugging</h4>
+            <p>Pinpoints semantic errors, suggests patches, explains stack traces with contextual accuracy.</p>
+          </div>
+          <div class="tag-item">
+            <h4>Essay &amp; Report Writing</h4>
+            <p>Generates coherent technical documentation, literature reviews, and design rationales.</p>
+          </div>
+          <div class="tag-item">
+            <h4>Step-by-step Tutoring</h4>
+            <p>Socratic dialogue, worked examples, analogies — often outperforming asynchronous TA queues.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="warn-box">
+          <div class="warn-title">⚠ The Core Paradox</div>
+          <p>AI can <strong style="color:#fff">perform</strong> engineering tasks without <strong style="color:#fff">understanding</strong> them. When students use AI as a cognitive outsourcing tool, the gap between demonstrated output and internalised knowledge widens invisibly — to both student and instructor.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #5da8ff;">
+          <h3>Competencies AI cannot fully replace</h3>
+          <ul>
+            <li>Novel problem framing from first principles</li>
+            <li>Cross-domain analogical reasoning</li>
+            <li>Ethical judgment under ambiguity</li>
+            <li>Sustained mental model construction</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>AI Capabilities</span>
+    <div class="dots" id="dots-3"></div>
+    <span>SLIDE 03 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 4 – Effect on Conceptual Understanding ══════════════ -->
+<div class="slide bg-dark" id="s4">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Pillar 01 &amp; 02 · AI Impact</div>
+      <h2>Erosion of Conceptual Depth &amp; Problem-Solving</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card card-warn">
+          <h3 style="color:#f59e0b;">Automation Bias</h3>
+          <p>Students over-trust AI output without verifying correctness, losing the habit of ground-truth checking against theory.</p>
+        </div>
+        <div class="card card-warn">
+          <h3 style="color:#f59e0b;">Shallow Encoding</h3>
+          <p>Accepting a generated solution satisfies the task but bypasses the desirable difficulty that drives schema formation (Bjork, 1994). The neural encoding remains superficial.</p>
+        </div>
+        <div class="card card-warn">
+          <h3 style="color:#f59e0b;">Reduced Productive Struggle</h3>
+          <p>The struggle phase — where learning density is highest — is eliminated. Students reach answers without traversing the problem space, stunting transfer ability.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card card-green">
+          <h3 style="color:#34d399;">Potential Upside</h3>
+          <p>AI can accelerate exposure to a broader concept space, acting as an interactive textbook. When used to generate <em>counterexamples</em> and stress-test mental models, it sharpens conceptual understanding.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #e879f9; background:rgba(232,121,249,.06);">
+          <h3>Research Signal</h3>
+          <p>Studies (e.g., Prather et al., 2023; Kazemitabar et al., 2024) show students who use Copilot during early learning phases score significantly lower on conceptual assessments requiring unaided explanation — even when their code submissions are correct.</p>
+        </div>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap; padding: .6rem 0;">
+          <span class="pill">Cognitive Load Theory</span>
+          <span class="pill">Desirable Difficulty</span>
+          <span class="pill blue">Transfer Learning</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Conceptual Depth Impact</span>
+    <div class="dots" id="dots-4"></div>
+    <span>SLIDE 04 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 5 – Effect on Coding Craft ══════════════ -->
+<div class="slide bg-pattern" id="s5">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Pillar 03 · AI Impact</div>
+      <h2>AI &amp; the Engineering Craft of Coding</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:3fr 2fr; gap:1.4rem; align-items:start;">
+      <div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div>
+              <h3>Debugging Atrophy</h3>
+              <p>AI-assisted debugging removes the iterative process of reading error traces, forming hypotheses, and isolating faults — critical for building systematic debugging intuition.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#5da8ff;box-shadow:0 0 0 3px rgba(93,168,255,.2);"></div>
+            <div>
+              <h3>Code Reading Deterioration</h3>
+              <p>Students who generate rather than read code develop weak reading fluency. Code comprehension is the basis of code review, security auditing, and legacy maintenance.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.2);"></div>
+            <div>
+              <h3>Productivity Amplification (Nuanced)</h3>
+              <p>For senior engineers, AI co-pilots demonstrably amplify throughput (GitHub, 2023 — 55% task completion increase). The key variable is whether foundational craft preceded AI adoption.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#e879f9;box-shadow:0 0 0 3px rgba(232,121,249,.2);"></div>
+            <div>
+              <h3>Brittle Expertise</h3>
+              <p>Students who learn with AI scaffolding from day one often cannot adapt when the AI is absent — a critical failure mode in exams, interviews, and production incidents.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="stat-block card">
+          <span class="stat-num">41%</span>
+          <div class="stat-label">of students who relied heavily on Copilot in a 2024 study failed unaided coding probes on same problems (ACM SIGCSE)</div>
+        </div>
+        <div class="stat-block card">
+          <span class="stat-num">3×</span>
+          <div class="stat-label">higher debugging error rate in students who never wrote code without AI assistance (Prather et al.)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Coding Craft Impact</span>
+    <div class="dots" id="dots-5"></div>
+    <span>SLIDE 05 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 6 – Illusionary Competence ══════════════ -->
+<div class="slide bg-dark2" id="s6">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Critical Concept</div>
+      <h2>Illusionary Competence — The Hidden Deficit</h2>
+      <p style="margin-top:.4rem; max-width:65ch;">The most insidious risk of AI-assisted learning is not academic dishonesty — it is the student's sincere but mistaken belief that they have mastered the material.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+      <div style="display:flex; flex-direction:column; gap:.9rem;">
+        <div class="card" style="border-left:3px solid #f59e0b; background:rgba(245,158,11,.07);">
+          <h3>Mechanism</h3>
+          <p>Fluency with AI-generated output creates a <strong style="color:#fff">false fluency signal</strong>. The student confuses recognition with recall, and tool-augmented performance with autonomous competence. This is analogous to the <em>Dunning-Kruger effect</em> but structurally induced by the tool.</p>
+        </div>
+        <div class="card card-warn">
+          <h3>Metacognitive Miscalibration</h3>
+          <p>Students cannot accurately gauge what they know vs. what the AI supplied. Self-assessment breaks down. This undermines the self-regulation loop essential for deep learning (Zimmerman, 2002).</p>
+        </div>
+        <div class="card card-warn">
+          <h3>Collapse Under Pressure</h3>
+          <p>In high-stakes, unaided contexts (technical interviews, system outages, unfamiliar domains), illusionary competence manifests as catastrophic under-performance — with surprise on the student's part.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.9rem;">
+        <div class="card card-green">
+          <h3>Diagnostic Markers</h3>
+          <ul>
+            <li>Can solve problems with AI but cannot explain the solution</li>
+            <li>Unable to identify <em>why</em> their code works, only that it does</li>
+            <li>Confusion when AI provides conflicting or incorrect answers</li>
+            <li>Cannot derive an approach without a prompt scaffold</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:3px solid #5da8ff;">
+          <h3>The Retrieval Practice Gap</h3>
+          <p>AI bypasses the retrieval practice effect (Roediger &amp; Butler, 2011). When the cognitive effort of recall is offloaded, long-term retention collapses. Students perform well on assignments and poorly on delayed retention tests.</p>
+        </div>
+        <div class="warn-box" style="margin-top:.2rem;">
+          <div class="warn-title">Structural Insight</div>
+          <p>Illusionary competence is not a character flaw — it is a rational response to a system that rewards output over process. The onus is on <strong style="color:#fff">pedagogical design</strong>, not student willpower.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Illusionary Competence</span>
+    <div class="dots" id="dots-6"></div>
+    <span>SLIDE 06 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 7 – Effect on Research & Writing ══════════════ -->
+<div class="slide bg-grid" id="s7">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Pillars 04 &amp; 05 · AI Impact</div>
+      <h2>Scholarly Writing, Communication &amp; Research Skills</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+      <div class="card card-warn">
+        <div class="icon">📝</div>
+        <h3>Writing as Thinking</h3>
+        <p>Technical writing is a cognitive act — structuring arguments forces clarification of ideas. AI-generated drafts bypass this process, outsourcing the thinking itself, not just the prose.</p>
+      </div>
+      <div class="card card-warn">
+        <div class="icon">🔍</div>
+        <h3>Critical Literature Engagement</h3>
+        <p>LLM summarisation of papers creates surface familiarity without critical engagement. Students lose the ability to identify contradictions, methodological flaws, and open questions — the essence of research literacy.</p>
+      </div>
+      <div class="card card-warn">
+        <div class="icon">💬</div>
+        <h3>Oral Defence Mismatch</h3>
+        <p>When written submissions are AI-assisted but oral defences are not, the performance gap becomes diagnostically visible. Students cannot defend claims they did not construct.</p>
+      </div>
+      <div class="card card-green">
+        <div class="icon">✅</div>
+        <h3>Valid Research Use Cases</h3>
+        <p>AI excels as a <em>first-pass search aggregator</em>, for grammar polish of already-drafted text, generating citation format variants, and brainstorming experiment designs the student then evaluates.</p>
+      </div>
+      <div class="card card-green">
+        <div class="icon">🧪</div>
+        <h3>Hypothesis Stress Testing</h3>
+        <p>Using AI to <em>argue against</em> one's own hypothesis is pedagogically sound — it forces the student to engage with counterarguments and refine epistemic stance.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #e879f9; background:rgba(232,121,249,.06);">
+        <div class="icon">⚖️</div>
+        <h3>Attribution &amp; Epistemic Honesty</h3>
+        <p>The norm of marking AI contributions is emerging. Students must learn to distinguish their original intellectual contribution from AI-assisted synthesis — a new form of scholarly integrity.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Research &amp; Writing</span>
+    <div class="dots" id="dots-7"></div>
+    <span>SLIDE 07 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 8 – Pedagogical Framework ══════════════ -->
+<div class="slide bg-pattern" id="s8">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Prescriptive Framework</div>
+      <h2>Preserving Learnability: The AI-Aware Pedagogy Model</h2>
+      <p style="margin-top:.35rem; max-width:66ch;">A staged, competency-gated approach to AI integration — modelled on how clinicians introduce procedural aids: <em>master the manual skill first, then leverage the tool.</em></p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:.2rem;">
+      <div style="display:flex; flex-direction:column; gap:.85rem;">
+        <div class="card" style="border-left:3px solid #c94f1e;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Stage 1 — Foundation (Sems 1–2)</h3>
+            <span class="pill">AI-free zone</span>
+          </div>
+          <p>Complete prohibition on AI code generation. Emphasis on hand-tracing, pseudocode-first design, and solo debugging. All assessments are unaided and timed. Build cognitive bedrock.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #1e6ac9;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Stage 2 — Supervised AI (Sems 3–4)</h3>
+            <span class="pill blue">Guided use</span>
+          </div>
+          <p>AI permitted for <em>review</em> and <em>refactoring</em> only — never first-generation. Students explain every AI suggestion in writing. Metacognitive journals track usage and learning.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #059669;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Stage 3 — Collaborative AI (Sems 5–8)</h3>
+            <span class="pill green">Amplification</span>
+          </div>
+          <p>AI as a co-pilot for larger systems. Students demonstrate architectural decision-making, critique AI suggestions, and document divergence rationale. The cognitive contribution remains human.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.85rem;">
+        <div class="card card-accent2">
+          <h3>Assessment Redesign Principles</h3>
+          <ul>
+            <li>Oral defences and viva-voce for all major assignments</li>
+            <li>Process portfolios — git history, draft versions, error logs</li>
+            <li>Explain-your-code interviews (not just submission review)</li>
+            <li>Delayed retention tests — same problem, 3 weeks later</li>
+            <li>Novel-variant problems that cannot be cached by AI</li>
+          </ul>
+        </div>
+        <div class="warn-box">
+          <div class="warn-title">Key Design Principle</div>
+          <p>The question is not <em>"Did the student use AI?"</em> but <em>"Can the student demonstrate competence independently, and do they understand what the AI produced?"</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>AI-Aware Pedagogy</span>
+    <div class="dots" id="dots-8"></div>
+    <span>SLIDE 08 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 9 – Concrete Student Guidelines ══════════════ -->
+<div class="slide bg-dark2" id="s9">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Student Protocol</div>
+      <h2>How Students Should Use AI — The Cognitive Hygiene Rules</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+      <div>
+        <div style="margin-bottom:.6rem;">
+          <h3 style="font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#34d399;">✓ Permitted / Generative Practices</h3>
+        </div>
+        <div class="principle">
+          <div class="p-num">01</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Attempt First, Consult Second.</strong> <p style="margin-top:.2rem;">Make a genuine attempt at every problem before using AI. The attempt — even if flawed — primes the brain for meaningful encoding of the correct solution.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num">02</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Use AI for Concept Clarification, Not Solution Generation.</strong> <p style="margin-top:.2rem;">Ask AI to explain a concept, not to solve the problem. Then apply the concept yourself.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num">03</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Adversarial Prompting.</strong><p style="margin-top:.2rem;">Ask AI to argue against your solution. Defending your approach deepens understanding more than receiving the correct answer.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num">04</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Regenerate from Memory.</strong><p style="margin-top:.2rem;">After reviewing an AI solution, close it. Rewrite from memory. The regeneration step is the learning event.</p></div>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:.6rem;">
+          <h3 style="font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#f59e0b;">✗ Prohibited / Degenerative Practices</h3>
+        </div>
+        <div class="principle">
+          <div class="p-num" style="color:#f59e0b;">01</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Copy-Paste Without Comprehension.</strong><p style="margin-top:.2rem;">Submitting AI-generated code without line-by-line understanding creates a competency void. If you cannot explain every line, you have not learned it.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num" style="color:#f59e0b;">02</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Using AI to Avoid Confusion.</strong><p style="margin-top:.2rem;">Confusion is the onset of learning. Resolving it prematurely with AI eliminates the productive struggle phase that drives deep encoding.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num" style="color:#f59e0b;">03</div>
+          <div><strong style="color:#fff; font-size:.9rem;">Treating AI as Ground Truth.</strong><p style="margin-top:.2rem;">LLMs hallucinate, propagate biases, and produce subtly incorrect code. Accepting output without critical evaluation trains intellectual passivity.</p></div>
+        </div>
+        <div class="principle">
+          <div class="p-num" style="color:#f59e0b;">04</div>
+          <div><strong style="color:#fff; font-size:.9rem;">AI-Assisted Self-Assessment.</strong><p style="margin-top:.2rem;">Asking AI "is my answer correct?" bypasses the metacognitive check. Self-test without AI, then verify — not the reverse.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Student Protocol</span>
+    <div class="dots" id="dots-9"></div>
+    <span>SLIDE 09 / 10</span>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 10 – Conclusion ══════════════ -->
+<div class="slide bg-pattern" id="s10">
+  <div class="slide-inner full">
+    <div>
+      <div class="eyebrow">Synthesis</div>
+      <h2>The Path Forward — Augmentation Without Atrophy</h2>
+      <p style="margin-top:.4rem; max-width:68ch;">AI is not inherently harmful to education — its effect is determined entirely by the structure in which it is embedded and the metacognitive habits of its users.</p>
+    </div>
+    <div class="framework-row">
+      <div class="f-box">
+        <div class="f-box-title">For Curriculum Designers</div>
+        <ul>
+          <li>Competency gate AI access by learning stage</li>
+          <li>Redesign assessments to reward process, not artefacts</li>
+          <li>Mandate oral defences for major deliverables</li>
+          <li>Treat AI literacy as a graduate attribute, not an informal skill</li>
+        </ul>
+      </div>
+      <div class="f-box" style="border-color:rgba(52,211,153,.2);">
+        <div class="f-box-title" style="color:#34d399;">For Instructors</div>
+        <ul>
+          <li>Model productive struggle in lectures — not just clean solutions</li>
+          <li>Assign metacognitive reflections on AI usage</li>
+          <li>Use delayed retention tests to detect illusionary competence</li>
+          <li>Teach AI failure modes alongside its capabilities</li>
+        </ul>
+      </div>
+      <div class="f-box" style="border-color:rgba(201,79,30,.2);">
+        <div class="f-box-title" style="color:#f97316;">For Students</div>
+        <ul>
+          <li>Struggle before querying — the discomfort is the signal</li>
+          <li>Explain every AI output in your own words before using it</li>
+          <li>Use retrieval practice without AI to calibrate true competence</li>
+          <li>Ask: can I reproduce this, modify it, and defend it?</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-top:.6rem;">
+      <div class="stat-block card">
+        <span class="stat-num" style="color:#34d399;">Human-first</span>
+        <div class="stat-label">Cognitive processes must precede AI augmentation — not follow it</div>
+      </div>
+      <div class="stat-block card">
+        <span class="stat-num" style="color:#5da8ff;">Process-centric</span>
+        <div class="stat-label">Assessment must capture how students think, not only what they produce</div>
+      </div>
+      <div class="stat-block card">
+        <span class="stat-num" style="color:#e879f9;">Meta-aware</span>
+        <div class="stat-label">Calibrating one's own knowledge vs. AI-supplied knowledge is the master skill</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>AI &amp; Engineering Education</span>
+    <div class="dots" id="dots-10"></div>
+    <span>SLIDE 10 / 10</span>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+  const total = 10;
+  let current = 1;
+
+  function buildDots() {
+    for (let i = 1; i <= total; i++) {
+      const el = document.getElementById(`dots-${i}`);
+      if (!el) continue;
+      el.innerHTML = '';
+      for (let d = 1; d <= total; d++) {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (d === i ? ' on' : '');
+        dot.onclick = () => goTo(d);
+        el.appendChild(dot);
+      }
+    }
+  }
+
+  function goTo(n) {
+    if (n < 1 || n > total) return;
+    const prev = document.getElementById(`s${current}`);
+    prev.classList.remove('active');
+    prev.classList.add('exit');
+    setTimeout(() => prev.classList.remove('exit'), 550);
+    current = n;
+    const next = document.getElementById(`s${current}`);
+    next.classList.add('active');
+    document.getElementById('slide-counter').textContent =
+      String(current).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+    buildDots();
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+
+  // Touch/swipe support
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+
+  buildDots();
+</script>
+</body>
+</html>
